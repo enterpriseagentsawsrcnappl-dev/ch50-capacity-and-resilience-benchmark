@@ -1,0 +1,24 @@
+# Local stack: the API plus PostgreSQL 16 with pgvector (benchmark store).
+# Run: docker compose up --build   then open http://localhost:19050/docs
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_PASSWORD: bench-local
+      POSTGRES_DB: bench
+    ports: ["25050:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bench -d bench"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      BENCH_DATABASE_URL: postgresql://bench:bench-local@postgres:5432/bench
+      BENCH_MODEL_PROVIDER: offline
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["19050:8000"]
