@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     aws_region: str = "us-east-1"
     slo_p95_ms: float = 2000.0               # a level breaches the SLO above this p95
     error_limit: float = 0.01                # or above this error rate
-    recovery_budget_s: float = 120.0         # PRD: recovery after an injected fault under 2 minutes
+    recovery_budget_s: float = 120.0         # recovery after an injected fault under 2 minutes
 
 
 @lru_cache

@@ -1,4 +1,4 @@
-"""PRD-CH50 acceptance criteria that run offline against the platform model."""
+"""Acceptance criteria for ch50 that run offline against the platform model."""
 
 from app.agent import LoadDriverAgent, capacity_table
 from app.tools import breaches, measure, throttling_drill

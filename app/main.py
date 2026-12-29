@@ -1,7 +1,6 @@
 """HTTP API for the capacity and resilience benchmark. Swagger UI at /docs, OpenAPI at /openapi.json.
 
 Callers identify themselves with the X-Principal header set by the gateway; roles decide access.
-PRD: PRD-CH50-CAPACITY-AND-RESILIENCE-BENCHMARK.
 """
 
 from __future__ import annotations
@@ -41,8 +40,7 @@ app = FastAPI(
     version="0.1.0",
     description="A test-driver agent ramps synthetic sessions against a model of the platform, finds the knee and the "
                 "first bottleneck, produces a capacity table by session size, and runs a model-throttling fault drill. "
-                "The system under test is the platform model, not a live system. "
-                "PRD: PRD-CH50-CAPACITY-AND-RESILIENCE-BENCHMARK.",
+                "The system under test is the platform model, not a live system.",
     lifespan=lifespan,
 )
 

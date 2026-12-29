@@ -5,10 +5,51 @@ level where the platform breaches its SLO), names the first bottleneck with a me
 table for three session sizes, and runs a model-throttling fault drill to measure recovery. The system under
 test is the platform, not the agent. Every run is stored.
 
-PRD: [PRD-CH50-CAPACITY-AND-RESILIENCE-BENCHMARK](../../PRDs/PRD-CH50-CAPACITY-AND-RESILIENCE-BENCHMARK.md)
-
 **Important:** the platform is a deterministic analytic model (`app/tools.py`), not a live system. The numbers
 show how the driver plans and reads results. They are not measurements of any real platform.
+
+## Architecture and flow diagrams
+
+Full versions with notes are in [`docs/`](docs/): [architecture](docs/architecture.md), [request flow](docs/request-flow.md), [agentic flow](docs/agentic-flow.md), and [MCP and tool invocations](docs/mcp-agent-invocations.md).
+
+```mermaid
+flowchart LR
+  GW["Gateway"] --> API["FastAPI routes"]
+  API --> AGENT["LoadDriverAgent"]
+  AGENT --> TOOLS["Planner and measure"]
+  TOOLS --> SUT["System under test (analytic model)"]
+  AGENT --> LLM["ReportWriter (offline or Bedrock)"]
+  AGENT --> STORE["Store (memory or PostgreSQL)"]
+```
+
+```mermaid
+sequenceDiagram
+  participant C as "Client"
+  participant API as "FastAPI"
+  participant AG as "LoadDriverAgent"
+  C->>API: POST /v1/benchmarks
+  API->>AG: benchmark(session_size)
+  AG-->>API: knee bracket, bottleneck, report
+  API-->>C: 201 BenchmarkOut
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> PlanLevel
+  PlanLevel --> Measure
+  Measure --> Evaluate
+  Evaluate --> PlanLevel: bracket not narrow, steps below 3
+  Evaluate --> Report: bracket narrow or 3 steps used
+  Report --> [*]
+```
+
+```mermaid
+sequenceDiagram
+  participant H as "MCP host"
+  participant MS as "MCP server"
+  H->>MS: benchmark.run(principal_id, session_size)
+  MS-->>H: authorize (perf_engineer only), then run
+```
 
 ## Architecture
 
