@@ -96,8 +96,8 @@ Fault drill: fault from 60 s to 240 s; the breaker closes at 320 s, so recovery 
 Run on this machine with `docker compose up -d --build`, then `docker compose down` (exit 0):
 
 - `GET /health/live` returned `{"status":"ok"}` (HTTP 200).
-- `POST /v1/benchmarks` as `perf-01` with `{"session_size": "small"}` returned HTTP 201: five steps; the first
-  bottleneck was `model_quota_tokens_s`, and the knee was between 400 and 1600 sessions in the simulated model.
+- `POST /v1/benchmarks` as `perf-01` with `{"session_size": "small"}` returned HTTP 201 with a run id and per-step results
+  (for example 100 sessions: bottleneck `model_quota_tokens_s`); the capacity knee was 400 to 1600 sessions.
 - `GET /v1/capacity-table` as `cap-01` returned HTTP 200 with one row for the small run.
 - `POST /v1/fault-drills/throttling` as `sre-01` returned HTTP 201: recovery 80 s, passed true (fault 60 s to 240 s).
 - These are simulated results from the deterministic model in the app, not load tests on real infrastructure.
